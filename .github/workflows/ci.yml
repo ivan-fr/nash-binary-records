@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  rust-certifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo run --release
+
+  python-250digits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install mpmath sympy
+      - run: python3 verify_250digits.py
+
+  lean4-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Audit forbidden keywords
+        run: |
+          ! grep -rnE '\b(sorry|admit|native_decide|axiom|unsafe|partial)\b' lean/NashBinary/ lean/NashBinary.lean
+      - name: Fetch Mathlib cache and build
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build
+
+  paper-ascii-and-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check pure 7-bit ASCII
+        run: python3 -c "b=open('paper/nash_binary_records.tex','rb').read(); assert all(x<128 for x in b), 'Non-ASCII byte found!'"
+      - uses: wtfjoke/setup-tectonic@v3
+      - working-directory: paper
+        run: tectonic nash_binary_records.tex
