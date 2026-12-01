@@ -411,6 +411,134 @@ theorem cube3_universal_bounds (bits : Fin 4096) (kp km c3 : Nat) (idx3 : Int)
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hcase
   exact ⟨hcase.1.1.1, hcase.1.1.2, hcase.1.2, hcase.2⟩
 
+/-! ### Part 2b: Concrete Bridge from Real `2 x 2 x 2` Games to `Fin 4096` Sign Patterns -/
+
+/-- A real `2 x 2 x 2` game parameterized by the 12 payoff differences
+`u_pl(1, a_{-pl}) - u_pl(0, a_{-pl})` for `pl : Fin 3` and opponent index `idx : Fin 4`. -/
+abbrev Game3 := Fin 3 → Fin 4 → ℝ
+
+/-- Genericity condition on pure profiles: all 12 payoff differences are nonzero. -/
+def IsGeneric3 (G : Game3) : Prop :=
+  ∀ (pl : Fin 3) (idx : Fin 4), G pl idx ≠ 0
+
+/-- Exact sign-bit encoding of a real `2 x 2 x 2` game into `Fin 4096`. -/
+noncomputable def signPattern3 (G : Game3) : Fin 4096 :=
+  open Classical in
+  let b (pl : Fin 3) (idx : Fin 4) : Nat := if 0 < G pl idx then 1 else 0
+  let val : Nat :=
+    b 0 0 + 2 * b 0 1 + 4 * b 0 2 + 8 * b 0 3 +
+    16 * b 1 0 + 32 * b 1 1 + 64 * b 1 2 + 128 * b 1 3 +
+    256 * b 2 0 + 512 * b 2 1 + 1024 * b 2 2 + 2048 * b 2 3
+  ⟨val, by
+    have hb : ∀ pl idx, b pl idx ≤ 1 := fun pl idx => by
+      dsimp only [b]; split_ifs <;> omega
+    have h00 := hb 0 0; have h01 := hb 0 1; have h02 := hb 0 2; have h03 := hb 0 3
+    have h10 := hb 1 0; have h11 := hb 1 1; have h12 := hb 1 2; have h13 := hb 1 3
+    have h20 := hb 2 0; have h21 := hb 2 1; have h22 := hb 2 2; have h23 := hb 2 3
+    omega⟩
+
+/-- Every extracted bit `signBit (signPattern3 G) pl idx` equals `0 < G pl idx`. -/
+theorem signBit_signPattern3 (G : Game3) (pl : Fin 3) (idx : Fin 4) :
+    signBit (signPattern3 G).val pl.val idx.val = true ↔ 0 < G pl idx := by
+  classical
+  set b : Fin 3 → Fin 4 → Nat := fun p i => if 0 < G p i then 1 else 0
+  have hb : ∀ p i, b p i ≤ 1 := fun p i => by
+    dsimp only [b]; split_ifs <;> omega
+  have h00 := hb 0 0; have h01 := hb 0 1; have h02 := hb 0 2; have h03 := hb 0 3
+  have h10 := hb 1 0; have h11 := hb 1 1; have h12 := hb 1 2; have h13 := hb 1 3
+  have h20 := hb 2 0; have h21 := hb 2 1; have h22 := hb 2 2; have h23 := hb 2 3
+  have hval : (signPattern3 G).val =
+      b 0 0 + 2 * b 0 1 + 4 * b 0 2 + 8 * b 0 3 +
+      16 * b 1 0 + 32 * b 1 1 + 64 * b 1 2 + 128 * b 1 3 +
+      256 * b 2 0 + 512 * b 2 1 + 1024 * b 2 2 + 2048 * b 2 3 := rfl
+  have hiff : ∀ p i, (b p i = 1) ↔ 0 < G p i := fun p i => by
+    dsimp only [b]; split_ifs with h <;> simp [h]
+  rw [← hiff pl idx]
+  unfold signBit
+  rw [hval]
+  fin_cases pl <;> fin_cases idx <;>
+    (simp only [Nat.shiftRight_eq_div_pow, Nat.and_one_is_mod, beq_iff_eq];
+     norm_num;
+     omega)
+
+/-- **2-Face Equilibrium and Index Classification Theorem:**
+On any `2 x 2` face with nonzero payoff differences `(ci0, ci1, cj0, cj1)`, an interior
+2-mixed equilibrium `(pi, pj) ∈ (0, 1)^2` exists iff `ci0` and `ci1` have opposite signs
+and `cj0` and `cj1` have opposite signs; moreover, its reduced negative Jacobian determinant
+`-(ci1 - ci0) * (cj1 - cj0)` is strictly positive iff `(0 < ci1) ↔ ¬ (0 < cj1)` (matching
+`face2Counts` identically). -/
+theorem face2_mix_index_iff_signs (ci0 ci1 cj0 cj1 : ℝ)
+    (hi0 : ci0 ≠ 0) (hi1 : ci1 ≠ 0) (hj0 : cj0 ≠ 0) (hj1 : cj1 ≠ 0) :
+    (∃ pi pj : ℝ, 0 < pi ∧ pi < 1 ∧ 0 < pj ∧ pj < 1 ∧
+        (1 - pj) * ci0 + pj * ci1 = 0 ∧ (1 - pi) * cj0 + pi * cj1 = 0) ↔
+      (ci0 * ci1 < 0 ∧ cj0 * cj1 < 0) := by
+  constructor
+  · rintro ⟨pi, pj, hpi0, hpi1, hpj0, hpj1, hi, hj⟩
+    constructor
+    · have h1 : (1 - pj) * ci0 = -pj * ci1 := by linarith
+      have : (1 - pj) * pj * (ci0 * ci1) = -(pj * ci1) ^ 2 := by
+        calc (1 - pj) * pj * (ci0 * ci1) = ((1 - pj) * ci0) * (pj * ci1) := by ring
+          _ = (-pj * ci1) * (pj * ci1) := by rw [h1]
+          _ = -(pj * ci1) ^ 2 := by ring
+      have hpos : 0 < (1 - pj) * pj := mul_pos (by linarith) hpj0
+      have hsq : 0 < (pj * ci1) ^ 2 := sq_pos_of_ne_zero (mul_ne_zero (ne_of_gt hpj0) hi1)
+      nlinarith
+    · have h1 : (1 - pi) * cj0 = -pi * cj1 := by linarith
+      have : (1 - pi) * pi * (cj0 * cj1) = -(pi * cj1) ^ 2 := by
+        calc (1 - pi) * pi * (cj0 * cj1) = ((1 - pi) * cj0) * (pi * cj1) := by ring
+          _ = (-pi * cj1) * (pi * cj1) := by rw [h1]
+          _ = -(pi * cj1) ^ 2 := by ring
+      have hpos : 0 < (1 - pi) * pi := mul_pos (by linarith) hpi0
+      have hsq : 0 < (pi * cj1) ^ 2 := sq_pos_of_ne_zero (mul_ne_zero (ne_of_gt hpi0) hj1)
+      nlinarith
+  · rintro ⟨hi, hj⟩
+    have hdi : ci0 - ci1 ≠ 0 := by
+      intro heq
+      have : ci0 = ci1 := sub_eq_zero.mp heq
+      rw [this] at hi
+      nlinarith [sq_nonneg ci1]
+    have hdj : cj0 - cj1 ≠ 0 := by
+      intro heq
+      have : cj0 = cj1 := sub_eq_zero.mp heq
+      rw [this] at hj
+      nlinarith [sq_nonneg cj1]
+    refine ⟨cj0 / (cj0 - cj1), ci0 / (ci0 - ci1), ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · rcases lt_or_gt_of_ne hj0 with hlt | hgt
+      · have hj1p : 0 < cj1 := by nlinarith
+        exact div_pos_of_neg_of_neg hlt (by linarith)
+      · have hj1n : cj1 < 0 := by nlinarith
+        exact div_pos hgt (by linarith)
+    · rcases lt_or_gt_of_ne hj0 with hlt | hgt
+      · have hj1p : 0 < cj1 := by nlinarith
+        rw [div_lt_one_of_neg (by linarith)]; linarith
+      · have hj1n : cj1 < 0 := by nlinarith
+        rw [div_lt_one (by linarith)]; linarith
+    · rcases lt_or_gt_of_ne hi0 with hlt | hgt
+      · have hi1p : 0 < ci1 := by nlinarith
+        exact div_pos_of_neg_of_neg hlt (by linarith)
+      · have hi1n : ci1 < 0 := by nlinarith
+        exact div_pos hgt (by linarith)
+    · rcases lt_or_gt_of_ne hi0 with hlt | hgt
+      · have hi1p : 0 < ci1 := by nlinarith
+        rw [div_lt_one_of_neg (by linarith)]; linarith
+      · have hi1n : ci1 < 0 := by nlinarith
+        rw [div_lt_one (by linarith)]; linarith
+    · field_simp [hdi]; ring
+    · field_simp [hdj]; ring
+
+/-- On any active 2-face (`ci0 * ci1 < 0` and `cj0 * cj1 < 0`), the reduced negative Jacobian
+determinant `-(ci1 - ci0) * (cj1 - cj0)` is positive iff `ci1` and `cj1` have opposite signs. -/
+theorem face2_negJacDet_sign (ci0 ci1 cj0 cj1 : ℝ)
+    (hi : ci0 * ci1 < 0) (hj : cj0 * cj1 < 0) :
+    (0 < -(ci1 - ci0) * (cj1 - cj0) ↔ ci1 * cj1 < 0) := by
+  have h1 : 0 < ci1 * (ci1 - ci0) := by nlinarith [sq_nonneg ci1]
+  have h2 : 0 < cj1 * (cj1 - cj0) := by nlinarith [sq_nonneg cj1]
+  have hprod : 0 < (ci1 * cj1) * ((ci1 - ci0) * (cj1 - cj0)) := by
+    have : (ci1 * cj1) * ((ci1 - ci0) * (cj1 - cj0)) =
+        (ci1 * (ci1 - ci0)) * (cj1 * (cj1 - cj0)) := by ring
+    rw [this]; exact mul_pos h1 h2
+  constructor <;> intro h <;> nlinarith
+
 /-! ### Part 3: Double-Counting Upper Bounds for `m = 4` (`<= 45`) and All `m >= 5` -/
 
 /-- **Main Upper Bound for `2 x 2 x 2 x 2` (`m = 4`):**

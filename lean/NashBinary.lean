@@ -25,6 +25,9 @@ Root module re-exporting all formal results:
 #print axioms NashBinary.C4xZ2_interior_obstruction
 #print axioms NashBinary.det_jac_eq_neg_deriv_q
 #print axioms NashBinary.opposite_index_lemma
+#print axioms NashBinary.signBit_signPattern3
+#print axioms NashBinary.face2_mix_index_iff_signs
+#print axioms NashBinary.face2_negJacDet_sign
 #print axioms NashBinary.cube3_universal_bounds
 #print axioms NashBinary.upper_bound_m4_45
 #print axioms NashBinary.upper_bound_general_m

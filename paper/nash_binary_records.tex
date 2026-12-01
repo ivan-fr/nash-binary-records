@@ -17,15 +17,15 @@
 \DeclareMathOperator{\sgn}{sgn}
 \DeclareMathOperator{\idx}{idx}
 
-\title[Sharp Bounds on Mixed Nash Equilibria in Binary-Action Games]{%
-Sharp Bounds on Mixed Nash Equilibria in Generic Binary-Action Games:\\
-$43 \le \mu(4; 2,2,2,2) \le 45$ and Universal Improvements for All $m \ge 4$}
+\title[Disproving the Hertling--Vuji\'c Conjecture on Binary-Action Nash Equilibria]{%
+Disproving the Hertling--Vuji\'c Conjecture on Maximal Mixed Nash Equilibria:\\
+$43 \le \mu(4; 2,2,2,2) \le 45$ and Universal Upper Bounds for All $m \ge 4$}
 
 \author{Ivan Besevic}
 \address{ESIEE-IT, Pontoise, France}
 \email{ivan.besevic@edu.esiee-it.fr}
 \thanks{ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}.
-All symbolic, numerical, homotopy-free polynomial, and Lean~4.36.0 formal proofs are publicly reproducible from the accompanying repository.}
+All symbolic, numerical, homotopy-free polynomial, and Lean~4.36.0 files are publicly reproducible at \url{https://github.com/ivan-fr/nash-binary-records}.}
 
 \subjclass[2020]{Primary 91A10; Secondary 91A06, 14P10, 68V20}
 \keywords{Nash equilibria, binary-action games, algebraic game theory, Shapley index, derangements, formal verification, Lean 4}
@@ -33,37 +33,43 @@ All symbolic, numerical, homotopy-free polynomial, and Lean~4.36.0 formal proofs
 \begin{document}
 
 \begin{abstract}
-Let $\mu(m; 2,\dots,2)$ denote the maximal number of isolated mixed Nash equilibria in a generic $m$-player normal-form game where each player has two pure strategies. While $\mu(2;2,2)=3$ and $\mu(3;2,2,2)=9$ are classical, for $m=4$ a wide gap persisted between the lower bound $37$ of Hertling and Vuji\'c (\emph{Int.\ J.\ Game Theory}, 2026) and the combinatorial BKK/derangement upper bound $V(4)=65$ of Vid\=unas (\emph{Ann.\ Comb.}, 2017).
+Let $\mu(m; 2,\dots,2)$ denote the maximal number of isolated mixed Nash equilibria in a generic $m$-player normal-form game where each player has two pure strategies. While $\mu(2;2,2)=3$ is classical and $\mu(3;2,2,2)=9$ was recently proved by Jahani and von Stengel (2024), Hertling and Vuji\'c (\texttt{arXiv:2412.17890}, 2024; v2, September 2026) established the general lower bound $\mu(m; 2,\dots,2) \ge \frac{1}{2}(V(m) + !m)$---giving $37$ for $m=4$---and conjectured equality for all $m \ge 2$ (Conjecture~4.5). Meanwhile, the best known upper bound for $m \ge 4$ remained the combinatorial derangement bound $V(m)$ of Vid\=unas (2017), giving $V(4) = 65$.
 
-We collapse this 9-year-old window $[37, 65]$ to just two odd integers:
+We disprove Conjecture~4.5 of Hertling and Vuji\'c already at the first open case $m=4$, collapsing the interval $[37, 65]$ to just two odd integers:
 \[
   43 \;\le\; \mu(4; 2,2,2,2) \;\le\; 45,
 \]
-and simultaneously establish a strict closed-form upper bound improvement over Vid\=unas's bound $V(m)$ for every $m \ge 4$.
+and simultaneously establish a strict closed-form upper bound improvement over $V(m)$ for every $m \ge 4$.
 On the lower-bound side, we construct an explicit $C_4 \times \mathbb{Z}_2$-symmetric integer $2\times 2\times 2\times 2$ game $G_{43}$ defined by only three integers $(8, 8, 13, 11)$, whose $43$ strictly regular mixed Nash equilibria ($8$ pure, $12$ two-face, $16$ three-face, and $7$ completely mixed, with exact Shapley index sum $+1$) all admit exact closed-form expressions in $\mathbb{Q}(\sqrt{5}, \sqrt{329}, \sqrt{10 \pm 3\sqrt{10}})$. We also prove an exact algebraic obstruction showing that $n_4 \le 7$ throughout the entire $4$-parameter $C_4 \times \mathbb{Z}_2$ slice.
-On the upper-bound side, we prove an exact polynomial derivative identity $\det J(x,y,z) = -q'(x)$ for arbitrary $2\times 2\times 2$ games, forcing any pair of completely mixed $2\times 2\times 2$ equilibria to carry opposite Shapley indices. Combining this Opposite-Index Lemma with an exhaustive classification of all $2^{12}=4096$ payoff-difference sign patterns and double counting over all $\binom{m}{3}2^{m-3}$ three-cube faces of the $m$-cube $Q_m$ yields a self-contained proof of $\mu(3;2,2,2) \le 9$, the sharp bound $\mu(4;2,2,2,2) \le 45$, and a strict reduction of $V(m)$ by at least $2^{m-3}\bigl(8 + \frac{m(m-1)}{6}\bigr)$ for every $m \ge 5$ (e.g., $326 \to 279$ at $m=5$, $1957 \to 1853$ at $m=6$, $13700 \to 13459$ at $m=7$).
-Every theorem---all $43$ exact radical equilibria, their distinctness and index sum $+1$, the derivative identity, the $4096$-pattern certificate, and the general-$m$ double-counting bounds---is machine-checked in Lean~4.36.0 with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only, and cross-verified homotopy-free via \texttt{pandsysroots}/\texttt{pandroots} and $250$-digit arithmetic.
+On the upper-bound side, we prove an exact polynomial derivative identity $\det J(x,y,z) = -q'(x)$ for arbitrary $2\times 2\times 2$ games, forcing any pair of completely mixed $2\times 2\times 2$ equilibria to carry opposite Shapley indices. Combining this Opposite-Index Lemma with an exhaustive classification of all $2^{12}=4096$ payoff-difference sign patterns and double counting over all $\binom{m}{3}2^{m-3}$ three-cube faces of the $m$-cube $Q_m$ yields an independent proof of $\mu(3;2,2,2) \le 9$, the sharp bound $\mu(4;2,2,2,2) \le 45$, and a strict reduction of $V(m)$ by at least $2^{m-3}\bigl(8 + \frac{m(m-1)}{6}\bigr)$ for every $m \ge 5$ (e.g., $326 \to 279$ at $m=5$, $1957 \to 1853$ at $m=6$, $13700 \to 13459$ at $m=7$).
+In Lean~4.36.0 (with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only), the entire lower bound ($43$ exact radical equilibria of $G_{43}$, pairwise distinctness, strict regularity, index sum $+1$, and the $C_4 \times \mathbb{Z}_2$ obstruction) is verified end-to-end from first principles, and every algebraic and combinatorial component of the upper bound (the derivative identity, the opposite-index lemma, the concrete sign-pattern bridge on $2\times 2\times 2$ games, the $4096$-pattern certificate, and the double-counting inequalities) is machine-checked modulo two classical external theorems (the Shapley/Poincar\'e--Hopf index theorem on $2\times 2\times 2$ and McKelvey--McLennan's bound $!k$ for $k \ge 4$). All results are independently cross-verified homotopy-free via \texttt{pandsysroots}/\texttt{pandroots} and $250$-digit arithmetic.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction and Main Results}
 
-A fundamental problem in algebraic game theory asks for the maximal number $\mu(m; d_1, \dots, d_m)$ of isolated mixed-strategy Nash equilibria in a generic $m$-player normal-form game with strategy counts $d_1, \dots, d_m$. For two-player bimatrix games ($m=2$), the breakthrough constructions of von Stengel~\cite{vonStengel1999} and the recent classification for $5\times 5$ games by Ickstadt, Theobald, and von Stengel~\cite{Ickstadt2024} highlight the rich polyhedral geometry of equilibrium counting. For multiplayer games, the most canonical case is the binary-action $m$-player game ($d_1 = \dots = d_m = 2$), whose strategy space is the $m$-dimensional unit hypercube $Q_m = [0,1]^m$.
+A fundamental problem in algebraic game theory asks for the maximal number $\mu(m; d_1, \dots, d_m)$ of isolated mixed-strategy Nash equilibria in a generic $m$-player normal-form game with strategy counts $d_1, \dots, d_m$. For two-player bimatrix games ($m=2$), upper bounds by Keiding~\cite{Keiding1997}, breakthrough lower-bound constructions by von Stengel~\cite{vonStengel1999}, and the recent resolution of the $5\times 5$ case by Ickstadt, Theobald, and von Stengel~\cite{Ickstadt2024} highlight the rich polyhedral geometry of equilibrium counting. For multiplayer games ($m \ge 3$), the canonical benchmark is the binary-action $m$-player game ($d_1 = \dots = d_m = 2$), whose mixed strategy space is the $m$-dimensional unit hypercube $Q_m = [0,1]^m$.
 
-By the theorem of McKelvey and McLennan~\cite{McKelveyMcLennan1997}, the maximal number of completely mixed (interior) Nash equilibria on a $k$-dimensional face of $Q_m$ is the derangement number $!k = k! \sum_{j=0}^{k} (-1)^j/j!$ ($!0=1$, $!1=0$, $!2=1$, $!3=2$, $!4=9$, $!5=44$). Summing $!k$ over all $\binom{m}{k}2^{m-k}$ faces of $Q_m$ yields the classical upper bound of Vid\=unas~\cite{Vidunas2017}:
+By the theorem of McKelvey and McLennan~\cite{McKelveyMcLennan1997}, the maximal number of completely mixed (interior) Nash equilibria on a $k$-dimensional face of $Q_m$ is the derangement number $!k = k! \sum_{j=0}^{k} (-1)^j/j!$ ($!0=1$, $!1=0$, $!2=1$, $!3=2$, $!4=9$, $!5=44$). Summing $!k$ over all $\binom{m}{k}2^{m-k}$ faces of $Q_m$ yields the upper bound of Vid\=unas~\cite{Vidunas2017}:
 \begin{equation}\label{eq:vidunas}
   V(m) \;=\; \sum_{k=0}^{m} \binom{m}{k}\, 2^{m-k}\, (!k),
 \end{equation}
-giving $V(2)=5$, $V(3)=16$, $V(4)=65$, $V(5)=326$, $V(6)=1957$. For small $m$, exact maxima are known only up to $m=3$: $\mu(2;2,2)=3$ and $\mu(3;2,2,2)=9$ (Keiding~\cite{Keiding1997}, McKelvey--McLennan~\cite{McKelveyMcLennan1997}). Recently, Hertling and Vuji\'c~\cite{HertlingVujic2026} constructed inner-tropical binary games establishing the general lower bound
-\[
-  \mu(m; 2,\dots,2) \;\ge\; \mathrm{HV}(m) \;:=\; \frac{V(m) + !m}{2},
-\]
-which is sharp for $m=2,3$ and yields $\mu(4;2,2,2,2) \ge 37$ ($8$ pure, $12$ two-face, $8$ three-face, $9$ interior) and $\mu(5;2,2,2,2,2) \ge 185$. Thus, prior to this work, the first open binary-action case $m=4$ had the wide unresolved window $37 \le \mu(4;2,2,2,2) \le 65$, and no universal upper bound below $V(m)$ was known for general $m \ge 4$.
+giving $V(2)=5$, $V(3)=16$, $V(4)=65$, $V(5)=326$, $V(6)=1957$. Exact maxima were known only for $m=2$ ($\mu(2;2,2)=3$) and $m=3$, where Jahani and von Stengel~\cite{JahaniVonStengel2024} (building on~\cite{JahaniVonStengel2022}) recently proved $\mu(3;2,2,2)=9$.
 
-In this paper we attack both ends of this gap simultaneously.
+In December 2024 (revised September 25, 2026), Hertling and Vuji\'c~\cite{HertlingVujic2026} constructed a family of product two-action games establishing the general lower bound
+\begin{equation}\label{eq:hv_lower}
+  \mu(m; 2,\dots,2) \;\ge\; \mathrm{HV}(m) \;:=\; \frac{V(m) + !m}{2}
+\end{equation}
+for all $m \ge 2$, which agrees with the exact maxima $3$ ($m=2$) and $9$ ($m=3$) and yields $\mu(4;2,2,2,2) \ge 37$ ($8$ pure, $12$ two-face, $8$ three-face, $9$ interior) and $\mu(5;2,2,2,2,2) \ge 185$.\footnote{In the introductory table of~\cite{HertlingVujic2026}, $\frac{1}{2}(V(5)+!5)$ is printed as $187$, a minor arithmetic slip for $\frac{1}{2}(326+44)=185$.} Moreover, Hertling and Vuji\'c explicitly conjectured that~\eqref{eq:hv_lower} is sharp for every number of players:
+\begin{quote}
+  \textbf{Conjecture~4.5 of~\cite{HertlingVujic2026}.} \emph{$\mu(m; 2,\dots,2) = \frac{1}{2}(V(m) + !m)$ for all $m \ge 2$; in particular, $\mu(4; 2,2,2,2) = 37$.}
+\end{quote}
+(In their September 2026 revision, Hertling and Vuji\'c withdrew a stronger layer-by-layer support conjecture from Chapter~5 of their 2024 preprint after an example of J.~Kocutar and M.~Verdonck, while maintaining Conjecture~4.5 for the total equilibrium count.) Prior to the present work, the first open binary-action case $m=4$ thus stood between the lower bound $37$ of Hertling and Vuji\'c (2024/2026) and the upper bound $V(4)=65$ of Vid\=unas (2017), and no general upper bound below $V(m)$ was known for $m \ge 4$.
 
-\begin{theorem}[Explicit $43$-Equilibrium Record for $2\times 2\times 2\times 2$]\label{thm:lower43}
+In this paper we refute Conjecture~4.5 of Hertling and Vuji\'c already at $m=4$ and tighten both sides of the $m=4$ window simultaneously to $\{43, 45\}$, while also strictly improving $V(m)$ for all $m \ge 4$.
+
+\begin{theorem}[Disproof of Conjecture~4.5 of~\cite{HertlingVujic2026}: $\mu(4;2,2,2,2) \ge 43$]\label{thm:lower43}
 Let $G_{43}$ be the $C_4 \times \mathbb{Z}_2$-symmetric $2\times 2\times 2\times 2$ integer game whose payoff-difference function for player $i \in \mathbb{Z}/4\mathbb{Z}$ evaluated at cyclic opponents $(a,b,c) = (p_{i+1}, p_{i+2}, p_{i+3})$ has pure-profile table
 \begin{equation}\label{eq:cyc43}
   c \;=\; (-8,\; 8,\; 13,\; -11,\; 11,\; -13,\; -8,\; 8),
@@ -77,11 +83,12 @@ corresponding to positive weights $(w_0, w_1, w_2, w_3) = (8, 8, 13, 11)$. Then 
 \end{itemize}
 with total Shapley index sum $+8 - 12 + 0 + 5 = +1$. Because all $43$ equilibria are strictly regular (strict best-response margins on pure actions and nondegenerate reduced Jacobians on mixing actions), they persist across a nonempty open neighborhood of generic $2\times 2\times 2\times 2$ games. Consequently,
 \[
-  \mu(4; 2,2,2,2) \;\ge\; 43.
+  \mu(4; 2,2,2,2) \;\ge\; 43 \;>\; 37,
 \]
+disproving Conjecture~4.5 of Hertling and Vuji\'c~\cite{HertlingVujic2026}.
 \end{theorem}
 
-The key structural innovation behind Theorem~\ref{thm:lower43} is the saturation of all eight $3$-cube faces of $Q_4$ at $(c_0, c_2, c_3) = (4, 3, 2)$ rather than the $(4, 4, 1)$ faces of Hertling--Vuji\'c's inner-tropical game: this doubles $n_3$ from $8$ to the absolute maximum $16 = 8 \cdot (!3)$ while keeping $n_0=8, n_2=12$, raising the boundary count from $28$ to $36$. Remarkably, this $C_4 \times \mathbb{Z}_2$ mechanism also explains why $n_4$ stops at $7$:
+The key structural mechanism behind Theorem~\ref{thm:lower43} is the saturation of all eight $3$-cube faces of $Q_4$ at $(c_0, c_2, c_3) = (4, 3, 2)$ rather than the $(4, 4, 1)$ faces of Hertling--Vuji\'c's construction: this doubles $n_3$ from $8$ to the absolute maximum $16 = 8 \cdot (!3)$ while keeping $n_0=8$ and $n_2=12$, raising the boundary count from $28$ to $36$. Remarkably, this $C_4 \times \mathbb{Z}_2$ ansatz also reveals a rigid algebraic obstruction explaining why $n_4$ stops at $7$:
 
 \begin{theorem}[Exact Algebraic Obstruction in $C_4 \times \mathbb{Z}_2$]\label{thm:obstruction}
 In the $4$-parameter $C_4 \times \mathbb{Z}_2$-symmetric family with positive weights $(w_0, w_1, w_2, w_3)$, the existence of two nontrivial diagonal interior equilibria requires $w_1 + w_2 + w_3 > 3w_0$, the existence of two nontrivial alternating-diagonal interior equilibria requires $w_0 + w_1 + w_3 > 3w_2$, and the existence of a nontrivial real $4$-cycle $(x, y, 1-x, 1-y)$ requires $A := w_0 - w_1 + w_2 - w_3 > 0$. These three conditions are mutually inconsistent, so no game in the $C_4 \times \mathbb{Z}_2$ family attains $n_4 = 9$.
@@ -108,13 +115,13 @@ so their Shapley indices cancel identically: $\idx(p_1) + \idx(p_2) = 0$.
 \begin{theorem}[Universal Upper Bounds for All $m \ge 4$]\label{thm:upper}
 For every nondegenerate $2\times 2\times 2$ game with counts $(c_0, c_2, c_3)$ of equilibria of support sizes $0, 2, 3$:
 \begin{enumerate}
-  \item $c_0 + c_2 + c_3 \le 9$ (self-contained proof of $\mu(3;2,2,2) \le 9$),
+  \item $c_0 + c_2 + c_3 \le 9$ (providing an independent algebraic--combinatorial proof of $\mu(3;2,2,2) \le 9$, originally proved by Jahani and von Stengel~\cite{JahaniVonStengel2024}),
   \item $c_0 + 2c_2 + 4c_3 \le 18$, i.e., $\frac{1}{4}c_0 + \frac{1}{2}c_2 + c_3 \le \frac{9}{2}$,
   \item $3c_0 + 10c_2 + 30c_3 \le 110$ and $c_2 + 3c_3 \le 11$, which imply $\frac{c_0}{\binom{m}{3}} + \frac{c_2}{m-2} + c_3 \le 2 + \frac{5}{m-2}$ for every $m \ge 5$.
 \end{enumerate}
 Summing over all $\binom{m}{3}2^{m-3}$ three-cube faces of $Q_m$ yields:
 \begin{itemize}
-  \item For $m = 4$: $n_0 + n_2 + n_3 \le 36$, and hence (since $n_4 \le !4 = 9$)
+  \item For $m = 4$: $n_0 + n_2 + n_3 \le 36$, and hence (since $n_4 \le !4 = 9$ by~\cite{McKelveyMcLennan1997})
   \[
     \mu(4; 2,2,2,2) \;\le\; 45,
   \]
@@ -123,7 +130,7 @@ Summing over all $\binom{m}{3}2^{m-3}$ three-cube faces of $Q_m$ yields:
   \begin{equation}\label{eq:general_ub}
     \mu(m; 2,\dots,2) \;\le\; V(m) - \left\lceil 2^{m-3}\!\left(8 + \frac{m(m-1)}{6}\right) \right\rceil_{\mathrm{odd}},
   \end{equation}
-  where $\lceil x \rceil_{\mathrm{odd}}$ denotes the smallest integer $\ge x$ making the resulting upper bound odd (since every generic game has an odd number of Nash equilibria).
+  where $\lceil x \rceil_{\mathrm{odd}}$ denotes the smallest integer $\ge x$ making the resulting upper bound odd (since every generic game has an odd number of Nash equilibria~\cite{Harsanyi1973,Wilson1971}).
 \end{itemize}
 \end{theorem}
 
@@ -184,7 +191,7 @@ Consequently, both $\sigma$ and $\tau$ preserve strict regularity and the exact 
 The shift identity follows directly from the cyclic definition of $d_i$; conjugating the $4\times 4$ padded negative Jacobian matrix (identity on pure indices, $-J_{\mathrm{mix}}$ on mixing indices) by the cyclic permutation matrix leaves its determinant invariant. The flip identity $d_{\mathrm{cyc}}(1-a,1-b,1-c) = -d_{\mathrm{cyc}}(a,b,c)$ holds because $c_{7-j} = -c_j$ for all $j \in \{0,\dots,7\}$. Differentiating with respect to $p_j$ negates both sides again, leaving $-J_{\mathrm{mix}}$ and its determinant identically unchanged.
 \end{proof}
 
-Under the dihedral-like action of $C_4 \times \mathbb{Z}_2 = \langle \sigma, \tau \rangle$ of order $8$, all $43$ equilibria of $G_{43}$ collapse into just $10$ orbits, listed in exact closed form in Table~\ref{tab:orbits}.
+Under the action of $C_4 \times \mathbb{Z}_2 = \langle \sigma, \tau \rangle$ of order $8$, all $43$ equilibria of $G_{43}$ collapse into $10$ orbits, listed in exact closed form in Table~\ref{tab:orbits}.
 
 \begin{table}[ht]
 \centering
@@ -220,7 +227,7 @@ By Lemma~\ref{lem:sym}, it suffices to verify strict regularity and compute $\de
   \item \emph{Pure ($k=0$):} At $(0,0,0,0)$, $d_i = -8 < 0$ for all $i$. At $(1,1,0,0)$, $(d_0,d_1,d_2,d_3) = (11, 8, -11, -8)$. At $(1,0,1,0)$, $(d_0,d_1,d_2,d_3) = (13,-13,13,-13)$. All best-response margins are at least $8$.
   \item \emph{Two-face ($k=2$):} At $p_{2a} = (\tfrac{13}{24}, \tfrac{8}{21}, 0, 1)$, direct substitution yields $d_0 = d_1 = 0$, $d_2 = -\tfrac{13}{72} < 0$, $d_3 = \tfrac{1027}{504} > 0$, and $\det(-J_{\mathrm{mix}}) = -504$. At $p_{2b} = (\tfrac{8}{21}, 0, \tfrac{8}{21}, 0)$, $d_0 = d_2 = 0$, $d_1 = d_3 = -\tfrac{208}{441} < 0$, and $\det(-J_{\mathrm{mix}}) = -441$.
   \item \emph{Three-face ($k=3$):} Setting $p_3 = 0$, the indifference equations $d_1 = 0$ and $d_2 = 0$ solve linearly to $y(x) = \frac{21x-8}{8(5x-2)}$ and $z(x) = \frac{8(2x-1)}{40x-19}$. Substituting into $d_0(y,z,0) = 0$ produces the exact quadratic $3160 x^2 - 2717 x + 584 = 0$ of discriminant $2717^2 - 4\cdot 3160 \cdot 584 = 329$. Its two roots give $p_{3a}, p_{3b} \in (0,1)^3 \times \{0\}$, with best-response margins $d_3(p_{3a}) = -\tfrac{615859}{2022400} + \tfrac{68969\sqrt{329}}{14156800} \approx -0.2162 < 0$ and $d_3(p_{3b}) = -\tfrac{615859}{2022400} - \tfrac{68969\sqrt{329}}{14156800} \approx -0.3929 < 0$, and exact determinants $\det(-J_{\mathrm{mix}}(p_{3a})) = -\sqrt{329}$ and $\det(-J_{\mathrm{mix}}(p_{3b})) = +\sqrt{329}$.
-  \item \emph{Interior ($k=4$):} At the center $p_{4a} = (\tfrac{1}{2})^4$, $d_i = 0$ by $\tau$-antisymmetry and $\det(-J) = -240$. Along the diagonal $p_i = x$, $d_{\mathrm{cyc}}(x,x,x) = 8(2x-1)(5x^2 - 5x + 1)$, yielding the golden-ratio pair $x = \tfrac{5\pm\sqrt{5}}{10} \in (0,1)$ with exact integer determinant $\det(-J) = +544$. On the $4$-cycle subspace $p = (\tfrac{1+u}{2}, \tfrac{1+v}{2}, \tfrac{1-u}{2}, \tfrac{1-v}{2})$, direct expansion gives $d_0 = 10uv^2 - \tfrac{1}{2}u + \tfrac{3}{2}v$ and $d_1 = 10u^2 v - \tfrac{3}{2}u - \tfrac{1}{2}v$. Setting $u^2 = \tfrac{10+3\sqrt{10}}{20}$ and $v^2 = \tfrac{10-3\sqrt{10}}{20}$ implies $uv = \tfrac{\sqrt{10}}{20}$, whence $u d_0 = v d_1 = -\tfrac{9}{40}((\sqrt{10})^2 - 10) = 0$; moreover $\det(-J)$ is an even polynomial in $(u,v)$ that evaluates identically to $+1360$.
+  \item \emph{Interior ($k=4$):} At the center $p_{4a} = (\tfrac{1}{2})^4$, $d_i = 0$ by $\tau$-antisymmetry and $\det(-J) = -240$. Along the diagonal $p_i = x$, $d_{\mathrm{cyc}}(x,x,x) = 8(2x-1)(5x^2 - 5x + 1)$, yielding the golden-ratio pair $x = \tfrac{5\pm\sqrt{5}}{10} \in (0,1)$ with integer partial derivatives $(3, 5, 0)$ and exact determinant $\det(-J) = 5^4 - 3^4 = +544$. On the $4$-cycle subspace $p = (\tfrac{1+u}{2}, \tfrac{1+v}{2}, \tfrac{1-u}{2}, \tfrac{1-v}{2})$, direct expansion gives $d_0 = 10uv^2 - \tfrac{1}{2}u + \tfrac{3}{2}v$ and $d_1 = 10u^2 v - \tfrac{3}{2}u - \tfrac{1}{2}v$. Setting $u^2 = \tfrac{10+3\sqrt{10}}{20}$ and $v^2 = \tfrac{10-3\sqrt{10}}{20}$ implies $uv = \tfrac{\sqrt{10}}{20}$, whence $u d_0 = v d_1 = -\tfrac{9}{40}((\sqrt{10})^2 - 10) = 0$; moreover $\det(-J)$ is an even polynomial in $(u,v)$ that evaluates identically to $+1360$.
 \end{itemize}
 All $43$ profiles are separated in $\ell_\infty$-norm by at least $0.06478 > 0$, so they are pairwise distinct. Finally, since every equilibrium is strictly regular, the Implicit Function Theorem guarantees that each of the $43$ equilibria continues uniquely to a regular mixed Nash equilibrium on an open ball around $G_{43}$ in the space of all $2\times 2\times 2\times 2$ games, which necessarily intersects the Zariski-open locus of generic games.
 \end{proof}
@@ -249,7 +256,7 @@ Since $S > 0$ and $-A > 0$, this sum is strictly positive whenever $u \ne 0$ and
 \end{proof}
 
 \begin{remark}[The Remaining Gap $\{43, 45\}$]
-In $G_{43}$, all $!4 = 9$ isolated complex solutions of the interior $4\times 4$ trilinear system are accounted for: $7$ real in $(0,1)^4$ (indices $+1$ six times and $-1$ once, net $+5$) plus $2$ complex conjugate roots on the alternating diagonal. Pushing $43$ to $45$ requires breaking $C_4 \times \mathbb{Z}_2$ symmetry while simultaneously saturating all eight $3$-cube faces at weight $9/2$ (either $(4,3,2)$ or $(0,5,2)$) and realizing all $9$ interior roots in $(0,1)^4$ with an unbalanced index sum ($+5$ for $n_0 = 8$). Determining whether $\mu(4;2,2,2,2)$ equals $43$ or $45$ remains a sharp, focused open problem.
+In $G_{43}$, all $!4 = 9$ isolated complex solutions of the interior $4\times 4$ trilinear system are accounted for: $7$ real in $(0,1)^4$ (indices $+1$ six times and $-1$ once, net $+5$) plus $2$ complex conjugate roots on the alternating diagonal. Pushing $43$ to $45$ requires breaking $C_4 \times \mathbb{Z}_2$ symmetry while simultaneously saturating all eight $3$-cube faces at weight $9/2$ (either $(4,3,2)$ or $(0,5,2)$) and realizing all $9$ interior roots in $(0,1)^4$ with an unbalanced index sum ($+5$ for $n_0 = 8$, or $-3$ for $n_0 = 0$). Determining whether $\mu(4;2,2,2,2)$ equals $43$ or $45$ remains a sharp, focused open problem.
 \end{remark}
 
 \section{Universal Upper Bounds via the Opposite-Index Lemma and Face-Weight Double Counting}
@@ -286,7 +293,7 @@ In a generic $2\times 2\times 2$ game, all $12$ payoff differences $d_i(a_{-i})$
   \item the exact number $c_0 \in \{0,\dots,4\}$ of pure Nash equilibria (each of index $+1$),
   \item which of the $6$ two-faces admit an interior $2$-mixed subgame equilibrium (requiring both mixing players to switch signs on that face), together with the exact index of each such equilibrium: on a $2$-face with mixing players $(i,j)$, $\partial d_i/\partial p_j = c_{i1} - c_{i0}$ has sign $\sgn(c_{i1})$ whenever $c_{i0} c_{i1} < 0$, so $\sgn(\det(-J_2)) = -\sgn(c_{i1})\sgn(c_{j1}) \in \{+1,-1\}$.
 \end{enumerate}
-Let $c_2^+(\sigma)$ and $c_2^-(\sigma)$ be the counts of two-faces with subgame equilibria of index $+1$ and $-1$, respectively. In the full $2\times 2\times 2$ game, some subsets $0 \le k^+ \le c_2^+(\sigma)$ and $0 \le k^- \le c_2^-(\sigma)$ survive the third player's best-response inequality, giving $c_2 = k^+ + k^-$ two-face equilibria of net index $k^+ - k^-$. By Theorem~\ref{thm:oppindex}, the completely mixed count $c_3 \in \{0,1,2\}$ has net index $\idx_3 \in \{0\}$ if $c_3 = 0$, $\{-1,+1\}$ if $c_3 = 1$, and $\{0\}$ if $c_3 = 2$. By the Poincar\'e--Hopf / Shapley index theorem~\cite{Shapley1974},
+Let $c_2^+(\sigma)$ and $c_2^-(\sigma)$ be the counts of two-faces with subgame equilibria of index $+1$ and $-1$, respectively. In the full $2\times 2\times 2$ game, some subsets $0 \le k^+ \le c_2^+(\sigma)$ and $0 \le k^- \le c_2^-(\sigma)$ survive the third player's best-response inequality, giving $c_2 = k^+ + k^-$ two-face equilibria of net index $k^+ - k^-$. By Theorem~\ref{thm:oppindex}, the completely mixed count $c_3 \in \{0,1,2\}$ has net index $\idx_3 \in \{0\}$ if $c_3 = 0$, $\{-1,+1\}$ if $c_3 = 1$, and $\{0\}$ if $c_3 = 2$. By the Poincar\'e--Hopf / Shapley index theorem~\cite{Shapley1974,Rosenmuller1971},
 \begin{equation}\label{eq:index3}
   c_0 + k^+ - k^- + \idx_3 \;=\; 1.
 \end{equation}
@@ -297,7 +304,7 @@ Exhaustively checking all $2^{12} = 4096$ sign patterns $\sigma$ (which uniquely
   c_0 + 2c_2 + 4c_3 &\le 18, \label{eq:c3_m4} \\
   3c_0 + 10c_2 + 30c_3 &\le 110 \quad\text{and}\quad c_2 + 3c_3 \le 11. \label{eq:c3_m5}
 \end{align}
-Note that~\eqref{eq:c3_9} gives a completely self-contained proof of $\mu(3;2,2,2) \le 9$. Equality in~\eqref{eq:c3_m4} holds exclusively for $(c_0, c_2, c_3) = (4, 3, 2)$ and $(0, 5, 2)$.
+Note that~\eqref{eq:c3_9} gives an alternative, self-contained proof of $\mu(3;2,2,2) \le 9$~\cite{JahaniVonStengel2024} that simultaneously extracts the weighted bounds~\eqref{eq:c3_m4}--\eqref{eq:c3_m5} needed for higher $m$. Equality in~\eqref{eq:c3_m4} holds exclusively for $(c_0, c_2, c_3) = (4, 3, 2)$ and $(0, 5, 2)$. (The realizability of $(0,5,2)$ on a $2\times 2\times 2$ game gives $c_2 + c_3 = 7 > 5$, illustrating the failure of the stronger layer-by-layer conjecture from Chapter~5 of~\cite{HertlingVujic2026} v1.)
 
 Now let $G_m$ be any generic $m$-player binary-action game ($m \ge 4$) with $n_k$ equilibria of support size $k$ (and $n_1 = 0$ by genericity). For every $3$-cube face $F \in \mathcal{F}_3(Q_m)$, every equilibrium of $G_m$ lying on $F$ is also an equilibrium of the restricted $2\times 2\times 2$ subgame $G_m|_F$, so its counts satisfy $c_k(F) \le c_k^{\mathrm{sub}}(F)$ for $k \in \{0,2,3\}$. Because every vertex of $Q_m$ lies in $\binom{m}{3}$ three-cubes, every $2$-face lies in $m-2$ three-cubes, and every $3$-face lies in $1$ three-cube, double counting gives
 \[
@@ -332,24 +339,44 @@ Now let $G_m$ be any generic $m$-player binary-action game ($m \ge 4$) with $n_k
 
 \section{Independent Homotopy-Free, High-Precision, and Lean~4 Certification}
 
-All claims in this paper are verified independently across three distinct verification stacks:
+All results are cross-checked across three independent verification stacks:
 \begin{enumerate}
   \item \textbf{Homotopy-Free Polynomial Certification (Rust):} Using \texttt{pandsysroots~0.34.0} directly on the $4$-variable trilinear interior system of $G_{43}$ certifies all $!4 = 9$ isolated complex roots ($7$ real in $(0,1)^4$ plus $2$ complex conjugate) in $0.01\,\mathrm{s}$ without homotopy continuation, alongside all $16$ three-face roots (cross-checked via \texttt{pandroots~0.31.0} on $3160x^2 - 2717x + 584 = 0$), $12$ two-face roots, $8$ pure equilibria, and the $4096$-pattern check.
   \item \textbf{250-Digit Symbolic--Numeric Certification (Python):} \texttt{verify\_250digits.py} verifies all $43$ closed-form equilibria at $260$-digit precision (\texttt{mpmath}), confirming $\max |d_i| < 8.2 \times 10^{-261}$, exact Shapley index sum $+1$, minimum separation $0.06478$, and symbolically verifies~\eqref{eq:det_identity} in \texttt{SymPy}.
-  \item \textbf{Formal Machine-Checked Proof (Lean~4.36.0 / Mathlib):} The library \texttt{NashBinary} (\texttt{Game.lean}, \texttt{Record43.lean}, \texttt{UpperBound.lean}) formally proves Theorems~\ref{thm:lower43}, \ref{thm:obstruction}, \ref{thm:oppindex}, and \ref{thm:upper} with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). In particular, all $43$ equilibria are certified directly from their exact radical definitions using \texttt{Real.sqrt}, their $903$ pairwise separations are certified via rational $1/1000$-approximations and kernel \texttt{decide}, and all $4096$ sign patterns are kernel-checked in $16$ blocks of $256$.
+  \item \textbf{Formal Machine-Checked Proofs (Lean~4.36.0 / Mathlib):} The library \texttt{NashBinary} (\texttt{Game.lean}, \texttt{Record43.lean}, \texttt{UpperBound.lean}) compiles with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Specifically:
+  {\sloppy
+  \begin{itemize}
+    \item \emph{Lower bound (end-to-end from first principles):} The theorem \texttt{G43\_has\_43\_regular\_nash\_equilibria} certifies all $43$ exact radical equilibria of $G_{43}$ (strict best-response margins, exact indifference, nondegenerate reduced Jacobians, exact Shapley index sum $+1$, and all $903$ pairwise separations via integer-scaled $1/1000$-approximations and kernel \texttt{decide}), and \texttt{C4xZ2\_interior\_obstruction} certifies Theorem~\ref{thm:obstruction}.
+    \item \emph{Upper bound (algebraic and combinatorial core, modulo two classical external theorems):} The theorems \texttt{det\_jac\_eq\_neg\_deriv\_q}, \texttt{opposite\_index\_lemma}, \texttt{signBit\_signPattern3}, \texttt{face2\_mix\_index\_iff\_signs}, \texttt{face2\_negJacDet\_sign}, \texttt{cube3\_universal\_bounds} (all $4096$ sign patterns verified in the kernel via $16$ binary-tree blocks of $256$), \texttt{upper\_bound\_m4\_45}, and \texttt{upper\_bound\_general\_m} formally verify the polynomial derivative identity, the opposite-index lemma, the concrete mapping from real $2\times 2\times 2$ payoff tables to $\mathrm{Fin}\,4096$ and $2$-face index signs, the $4096$-pattern bounds, and the double-counting deductions. The external hypotheses connecting these machine-checked lemmas to an arbitrary generic $2^m$ game---namely, the Shapley/Poincar\'e--Hopf index theorem~\cite{Shapley1974,Rosenmuller1971} on each $2\times 2\times 2$ subgame, McKelvey--McLennan's bound $!k$ for $k \ge 4$~\cite{McKelveyMcLennan1997}, and the face-restriction incidence count---remain standard paper arguments.
+  \end{itemize}}
 \end{enumerate}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
+
+\bibitem{Harsanyi1973}
+J.~C.~Harsanyi,
+\emph{Oddness of the number of equilibrium points: a new proof},
+Int.\ J.\ Game Theory \textbf{2} (1973), 235--250.
 
 \bibitem{HertlingVujic2026}
 C.~Hertling and M.~Vuji\'c,
 \emph{Maximal number of mixed Nash equilibria in generic games where each player has two pure strategies},
-Int.\ J.\ Game Theory \textbf{55} (2026), arXiv:2412.17890.
+arXiv:2412.17890 (v1, December 2024; v2, September 25, 2026).
 
 \bibitem{Ickstadt2024}
 C.~Ickstadt, T.~Theobald, and B.~von Stengel,
-\emph{The maximum number of Nash equilibria in $5 \times 5$ bimatrix games},
-arXiv:2411.12385 (2024).
+\emph{A stable-set bound and maximal numbers of Nash equilibria in bimatrix games},
+arXiv:2411.12385 (2024), doi:10.1287/moor.2024.0809.
+
+\bibitem{JahaniVonStengel2022}
+S.~Jahani and B.~von Stengel,
+\emph{Automated equilibrium analysis of $2\times 2\times 2$ games},
+in \emph{Algorithmic Game Theory (SAGT 2022)}, Lecture Notes in Comput.\ Sci., vol.~13584, Springer, Cham, 2022, pp.~223--237.
+
+\bibitem{JahaniVonStengel2024}
+S.~Jahani and B.~von Stengel,
+\emph{Generic three-player two-action games have at most nine Nash equilibria},
+preprint, April 2024.
 
 \bibitem{Keiding1997}
 H.~Keiding,
@@ -359,7 +386,12 @@ Games Econom.\ Behav.\ \textbf{21} (1997), 148--160.
 \bibitem{McKelveyMcLennan1997}
 R.~D.~McKelvey and A.~McLennan,
 \emph{The maximal number of regular totally mixed Nash equilibria},
-J.\ Econom.\ Theory \textbf{72} (1997), 411--425.
+J.\ Econom.\ Theory \textbf{72} (1997), no.~2, 411--425.
+
+\bibitem{Rosenmuller1971}
+J.~Rosenm\"uller,
+\emph{On a generalization of the Lemke--Howson algorithm to noncooperative $n$-person games},
+SIAM J.\ Appl.\ Math.\ \textbf{21} (1971), no.~1, 73--79.
 
 \bibitem{Shapley1974}
 L.~S.~Shapley,
@@ -368,13 +400,18 @@ Math.\ Program.\ Study \textbf{1} (1974), 175--189.
 
 \bibitem{Vidunas2017}
 R.~Vid\=unas,
-\emph{Counting Nash equilibria of binary games},
-Ann.\ Comb.\ \textbf{21} (2017), 305--326.
+\emph{Counting derangements and Nash equilibria},
+Ann.\ Comb.\ \textbf{21} (2017), no.~1, 131--152, doi:10.1007/s00026-017-0344-2.
 
 \bibitem{vonStengel1999}
 B.~von Stengel,
 \emph{New maximal numbers of equilibria in bimatrix games},
-Discrete Comput.\ Geom.\ \textbf{21} (1999), 557--568.
+Discrete Comput.\ Geom.\ \textbf{21} (1999), no.~4, 557--568.
+
+\bibitem{Wilson1971}
+R.~Wilson,
+\emph{Computing equilibria of $n$-person games},
+SIAM J.\ Appl.\ Math.\ \textbf{21} (1971), no.~1, 80--87.
 
 \end{thebibliography}
 
