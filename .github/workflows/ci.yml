@@ -23,6 +23,8 @@ jobs:
           python-version: "3.11"
       - run: pip install mpmath sympy
       - run: python3 verify_250digits.py
+      - run: python3 test_records.py
+      - run: git diff --exit-code -- records_data.json
 
   lean4-proof:
     runs-on: ubuntu-latest

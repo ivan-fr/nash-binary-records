@@ -46,11 +46,13 @@ cargo run --release
 python3 verify_250digits.py
 
 # 3. Formal Lean 4.36.0 proof (zero sorry, zero native_decide, standard axioms only)
-cd lean && lake build
+(cd lean && lake build)
 
 # 4. Compile AMS LaTeX paper
-cd paper && tectonic nash_binary_records.tex
+(cd paper && tectonic nash_binary_records.tex)
 ```
+
+Verification reads the archived JSON and compares every field with the recomputed results. A mismatch fails without modifying the archive. Run `python3 test_records.py` to test rejection of changed weights in normal and optimized Python. Only use `python3 verify_250digits.py --write` to regenerate the archive intentionally, then inspect the diff.
 
 ## Repository Layout
 

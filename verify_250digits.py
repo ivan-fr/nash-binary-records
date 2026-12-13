@@ -9,7 +9,9 @@ Independent 250-digit mpmath + SymPy certification of:
      and closed-form improvement over Vidunas V(m) for all m >= 4.
 """
 
+import argparse
 import json
+from pathlib import Path
 import math
 from mpmath import mp
 import sympy as sp
@@ -80,7 +82,8 @@ def verify_g43_250digits():
                 eval_d_mp(D_mp, i, p) if a[i] == 1 else -eval_d_mp(D_mp, i, p)
                 for i in range(4)
             ]
-            assert min(margins) >= mp.mpf(8)
+            if min(margins) < mp.mpf(8):
+                raise ValueError('Check failed: min(margins) >= mp.mpf(8)')
             equilibria.append(
                 {
                     "k": 0,
@@ -161,7 +164,8 @@ def verify_g43_250digits():
                 mix = [q for q in range(4) if q != f]
                 res = max(abs(eval_d_mp(D_mp, pl, p)) for pl in mix)
                 margin = eval_d_mp(D_mp, f, p) if af == 1 else -eval_d_mp(D_mp, f, p)
-                assert margin > mp.mpf("0.2")
+                if margin <= mp.mpf('0.2'):
+                    raise ValueError('Check failed: margin > mp.mpf("0.2")')
                 det = neg_jac_det_mp(D_mp, mix, p)
                 equilibria.append(
                     {
@@ -210,13 +214,18 @@ def verify_g43_250digits():
             }
         )
 
-    assert len(equilibria) == 43
+    if len(equilibria) != 43:
+        raise ValueError('Check failed: len(equilibria) == 43')
     max_res = max(e["max_res"] for e in equilibria)
     min_margin = min(e["min_margin"] for e in equilibria)
     min_det = min(abs(e["neg_det"]) for e in equilibria)
     idx_sum = sum(e["index"] for e in equilibria)
-    assert max_res < mp.mpf("1e-250"), f"Residual too large: {max_res}"
-    assert idx_sum == 1
+    if not all(mp.isfinite(v) for v in (max_res, min_margin, min_det)):
+        raise ValueError("Non-finite equilibrium diagnostic")
+    if max_res >= mp.mpf('1e-250'):
+        raise ValueError(f"Residual too large: {max_res}")
+    if idx_sum != 1:
+        raise ValueError('Check failed: idx_sum == 1')
 
     # Check pairwise separation
     min_sep = mp.mpf(10)
@@ -225,7 +234,8 @@ def verify_g43_250digits():
             sep = max(abs(equilibria[a]["p"][k] - equilibria[b]["p"][k]) for k in range(4))
             if sep < min_sep:
                 min_sep = sep
-    assert min_sep > mp.mpf("0.005")
+    if min_sep <= mp.mpf('0.005'):
+        raise ValueError('Check failed: min_sep > mp.mpf("0.005")')
 
     print("=" * 88)
     print("  250-DIGIT MPMATH CERTIFICATION OF G_43 (w = (8, 8, 13, 11))")
@@ -257,10 +267,12 @@ def verify_exact_derivative_identity():
     a2 = sp.expand(d2.subs(y, 0))
     b2 = sp.expand(sp.diff(d2, y))
     q = sp.expand(sp.together(b1 * b2 * d0.subs({y: -a2 / b2, z: -a1 / b1})))
-    assert sp.Poly(q, x).degree() == 2
+    if sp.Poly(q, x).degree() != 2:
+        raise ValueError('Check failed: sp.Poly(q, x).degree() == 2')
     J = sp.Matrix([[sp.diff(f, v) for v in (x, y, z)] for f in (d0, d1, d2)])
     detJ = sp.together(J.det().subs({y: -a2 / b2, z: -a1 / b1}))
-    assert sp.simplify(sp.diff(q / (b1 * b2), x) + detJ / (b1 * b2)) == 0
+    if sp.simplify(sp.diff(q / (b1 * b2), x) + detJ / (b1 * b2)) != 0:
+        raise ValueError('Check failed: sp.simplify(sp.diff(q / (b1 * b2), x) + detJ / (b1 * b2)) == 0')
     print("  [SymPy] EXACT IDENTITY VERIFIED: d/dx(q/(b1*b2)) == -det(J)/(b1*b2) => det(J) == -q'(x) at q(x)=0!")
 
 
@@ -293,11 +305,27 @@ def compute_upper_bound_table():
     return rows
 
 
-if __name__ == "__main__":
+RECORDS = Path(__file__).with_name("records_data.json")
+
+
+def unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return obj
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Recompute and check the published G_43 records.")
+    parser.add_argument("--write", action="store_true", help="Regenerate records_data.json explicitly")
+    args = parser.parse_args()
     D, eqs, max_res, min_margin, min_det, min_sep = verify_g43_250digits()
     verify_exact_derivative_identity()
     ub_rows = compute_upper_bound_table()
 
+    counts = {str(k): sum(e["k"] == k for e in eqs) for k in (0, 2, 3, 4)}
+    if counts != {"0": 8, "2": 12, "3": 16, "4": 7}:
+        raise ValueError(f"Unexpected support counts: {counts}")
     data = {
         "game": "G_43",
         "symmetry": "C4 x Z2",
@@ -305,8 +333,8 @@ if __name__ == "__main__":
         "cyclic_payoff_diff": CYC43,
         "D": D,
         "total_equilibria": len(eqs),
-        "counts_by_support": {"0": 8, "2": 12, "3": 16, "4": 7},
-        "exact_shapley_index_sum": 1,
+        "counts_by_support": counts,
+        "exact_shapley_index_sum": sum(e["index"] for e in eqs),
         "max_residual_250dps": mp.nstr(max_res, 12),
         "min_margin": mp.nstr(min_margin, 20),
         "min_abs_det_J": mp.nstr(min_det, 20),
@@ -323,6 +351,20 @@ if __name__ == "__main__":
             for e in eqs
         ],
     }
-    with open("records_data.json", "w") as f:
-        json.dump(data, f, indent=2)
-    print("\n  Wrote records_data.json successfully.")
+    if args.write:
+        RECORDS.write_text(json.dumps(data, indent=2, allow_nan=False), encoding="utf-8")
+        print("Regenerated records_data.json")
+        return
+
+    archived = json.loads(RECORDS.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    if not isinstance(archived, dict) or archived.keys() != data.keys():
+        raise ValueError("records_data.json has missing or unexpected fields")
+    # Canonical JSON also distinguishes booleans from integers and arrays from objects.
+    for key, expected in data.items():
+        if json.dumps(archived[key], sort_keys=True) != json.dumps(expected, sort_keys=True):
+            raise ValueError(f"records_data.json mismatch in {key}")
+    print("Verified records_data.json against recomputed results")
+
+
+if __name__ == "__main__":
+    main()
